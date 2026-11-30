@@ -43,6 +43,11 @@ return [
             'synchronous' => null,
             'transaction_mode' => 'DEFERRED',
         ],
+         'mongodb' => [
+            'driver' => 'mongodb',
+            'dsn' => env('MONGODB_URI'),
+            'database' => env('MONGODB_DATABASE'),
+        ],
 
         'mysql' => [
             'driver' => 'mysql',
