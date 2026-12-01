@@ -7,12 +7,12 @@ createApp({
             years: 10,
 
             navLinks: [
-                { label: "Home",      href: "/" },
+                { label: "Home", href: "/" },
                 { label: "Portfolio", href: "/portfolio" },
-                { label: "Services",  href: "/services" },
-                { label: "Packages",  href: "/packages" },
-                { label: "About",     href: "/about" },
-                { label: "Contact",   href: "/contact" },
+                { label: "Services", href: "/services" },
+                { label: "Packages", href: "/packages" },
+                { label: "About", href: "/about" },
+                { label: "Contact", href: "/contact" },
             ],
 
             services: [
@@ -62,8 +62,30 @@ createApp({
             if (e.key === "ArrowLeft") this.step(-1);
             if (e.key === "ArrowRight") this.step(1);
         },
+
+        // Replace the sample reviews with approved testimonials from the API.
+        // If the API fails or has none yet, the sample reviews above stay visible.
+        async loadReviews() {
+            try {
+                const response = await fetch("/api/testimonials", { headers: { Accept: "application/json" } });
+                if (!response.ok) return;
+                const result = await response.json();
+                if (Array.isArray(result.data) && result.data.length > 0) {
+                    this.reviews = result.data.slice(0, 3).map(t => ({
+                        name: t.customer_name,
+                        text: t.message,
+                        rating: t.rating,
+                    }));
+                }
+            } catch (err) {
+                console.error("Could not load testimonials:", err);
+            }
+        },
     },
 
-    mounted() { window.addEventListener("keydown", this.onKey); },
+    mounted() {
+        window.addEventListener("keydown", this.onKey);
+        this.loadReviews();
+    },
     unmounted() { window.removeEventListener("keydown", this.onKey); },
 }).mount("#app");

@@ -35,4 +35,16 @@ return [
         ],
     ],
 
+    // Temporary admin key used by the EnsureAdmin middleware
+    'admin' => [
+        'api_key' => env('ADMIN_API_KEY'),
+    ],
+
+    // Brevo email service (used by App\Services\BrevoMailer)
+    'brevo' => [
+        'api_key'      => env('BREVO_API_KEY'),
+        'sender_email' => env('BREVO_SENDER_EMAIL'),
+        'sender_name'  => env('BREVO_SENDER_NAME', 'Ashan Rumaiz Photography'),
+    ],
+
 ];

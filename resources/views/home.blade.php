@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/testimonials.css') }}">
 </head>
 <body>
 
@@ -77,11 +78,18 @@
             <p class="reviews-sub">Real moments, real emotions. Hear from the people we have worked with.</p>
 
             <div class="review-grid">
-                <figure class="review" v-for="r in reviews" :key="r.name">
+                <figure class="review" v-for="(r, i) in reviews" :key="i">
+                    <span class="stars" v-if="r.rating" role="img" :aria-label="r.rating + ' out of 5 stars'">
+                        <span v-for="n in 5" :key="n" :class="{ on: n <= r.rating }">&#9733;</span>
+                    </span>
                     <figcaption>{{ r.name }}</figcaption>
                     <blockquote>{{ r.text }}</blockquote>
                 </figure>
             </div>
+
+            <p class="reviews-more">
+                <a href="/testimonials" class="btn btn-small">Read All Reviews &amp; Share Yours</a>
+            </p>
         </section>
     </main>
 
