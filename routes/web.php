@@ -6,6 +6,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\AdminInquiryController;
 use App\Http\Controllers\AdminSettingsController;
+use App\Http\Controllers\AdminDashboardChartsController;
 
 // Web Routes
 Route::get('/', function () {
@@ -107,5 +108,7 @@ Route::prefix('api/admin')->group(function () {
     Route::put('/settings', [AdminSettingsController::class, 'update']);
     Route::post('/settings/avatar', [AdminSettingsController::class, 'uploadAvatar']);
     Route::delete('/settings/avatar', [AdminSettingsController::class, 'removeAvatar']);
+    Route::get('/dashboard/portfolio-share', [AdminDashboardChartsController::class, 'portfolioShare']);
+    Route::get('/dashboard/trajectory', [AdminDashboardChartsController::class, 'trajectory']);
 });
 
