@@ -1,0 +1,48 @@
+.velocity {
+    --iv-booked: #1f3a4d;
+    --iv-negotiating: #652c3c;
+    --iv-clear: #d8dee5;
+    --iv-text: #1b2a35;
+    --iv-muted: #6b7a88;
+
+    margin-top: 1.5rem;
+    padding: 1.4rem 1.6rem;
+    background: #ffffff;
+    border: 1px solid #dfe5ec;
+    border-radius: 12px;
+    color: var(--iv-text);
+    font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+}
+.velocity *, .velocity *::before, .velocity *::after { box-sizing: border-box; }
+
+.velocity-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.velocity-head h2 { margin: 0; font: 500 1.4rem var(--font-display, Georgia, serif); }
+.velocity-arc { font-size: .72rem; letter-spacing: .1em; color: var(--iv-muted); white-space: nowrap; }
+
+.velocity-summary { display: flex; align-items: flex-start; gap: 2.5rem; margin: .8rem 0 1.1rem; }
+.velocity-cap { font-size: .88rem; line-height: 1.35; color: var(--iv-muted); }
+.velocity-percent { display: flex; flex-direction: column; line-height: 1.25; }
+.velocity-percent strong { font: 500 1.05rem var(--font-body, sans-serif); }
+.velocity-percent span { font: 500 1rem var(--font-body, sans-serif); }
+
+.velocity-bar { display: flex; width: 100%; height: .6rem; overflow: hidden; border-radius: 999px; background: var(--iv-clear); }
+.seg { display: block; height: 100%; width: 0; transition: width .4s ease; }
+.seg-booked { background: var(--iv-booked); }
+.seg-negotiating { background: var(--iv-negotiating); }
+.seg-clear { background: var(--iv-clear); }
+
+.velocity-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 1.5rem; margin: .8rem 0 1.2rem; padding: 0; list-style: none; font-size: .82rem; color: var(--iv-muted); }
+.velocity-legend li { display: flex; align-items: center; gap: .5rem; }
+.dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; }
+.dot-booked { background: var(--iv-booked); }
+.dot-negotiating { background: var(--iv-negotiating); }
+.dot-clear { background: var(--iv-clear); border: 1px solid #c4ccd5; }
+
+.velocity-inflow { padding: .8rem 1rem; border-radius: 8px; background: #f1f4f7; }
+.inflow-label { display: block; font-size: .68rem; letter-spacing: .1em; color: var(--iv-muted); }
+.velocity-inflow strong { display: block; margin-top: .15rem; font: 500 1.15rem var(--font-body, sans-serif); }
+
+.velocity-note { margin: .9rem 0 0; font-size: .8rem; color: var(--iv-muted); }
+.velocity-note[hidden] { display: none; }
+
+@media (max-width: 560px) { .velocity-summary { gap: 1.2rem; } .velocity-legend { justify-content: flex-start; } }
