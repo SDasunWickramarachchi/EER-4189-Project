@@ -39,7 +39,7 @@ class AdminInquiryController extends Controller
             $query->where(function ($q) use ($term) {
                 $q->where('client_name', 'like', $term)
                   ->orWhere('client_email', 'like', $term)
-                  ->orWhere('inquiry_tye', 'like', $term)
+                  ->orWhere('inquiry_type', 'like', $term)
                   ->orWhere('location', 'like', $term);
             });
         }
@@ -71,10 +71,19 @@ class AdminInquiryController extends Controller
             ? round($counts['converted'] / $counts['all'] * 100, 1)
             : 0;
  
+        // Follow-ups: open inquiries (new / in_review) that nobody has answered yet
+        $open = ['new', 'in_review'];
+        $followUpsDue = Inquiry::whereIn('status', $open)
+            ->where('created_at', '<=', now()->subHours(24))->count();
+        $followUpsOverdue = Inquiry::whereIn('status', $open)
+            ->where('created_at', '<=', now()->subHours(72))->count();
+
         return response()->json([
             'status' => 'success',
             'data'   => [
                 'counts'             => $counts,
+                'follow_ups_due'     => $followUpsDue,
+                'follow_ups_overdue' => $followUpsOverdue,
                 'avg_response_hours' => $avgResponseHours,
                 'conversion_rate'    => $conversionRate,
                 'weekly_inflow'      => Inquiry::where('created_at', '>=', now()->subDays(7))->count(),
@@ -218,5 +227,4 @@ class AdminInquiryController extends Controller
             'message' => 'Inquiry not found.',
         ], 404);
     }
-}
- 
+};

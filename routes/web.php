@@ -6,7 +6,8 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\AdminInquiryController;
 use App\Http\Controllers\AdminSettingsController;
-use App\Http\Controllers\AdminDashboardChartsController;
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\CalendarController;
 
 // Web Routes
 Route::get('/', function () {
@@ -21,13 +22,18 @@ Route::get('/booking', function () {
     return view('booking');
 });
 
+Route::get('/about', function () {
+    return view('about');
+});
+
 Route::get('/portfolio', function () {
     return view('portfolio');
 });
 
-// Admin pages
+// ---- Admin pages ----
+// /admin and /admin/login show the same login page (no redirect)
 Route::get('/admin', function () {
-    return redirect('/admin/booking');
+    return view('admin.login');
 });
 
 Route::get('/admin/login', function () {
@@ -36,6 +42,14 @@ Route::get('/admin/login', function () {
 
 Route::get('/admin/forgot-password', function () {
     return view('admin.forgot-password');
+});
+
+Route::get('/admin/dashboard', function () {
+    return view('admin.dashboard');
+});
+
+Route::get('/admin/inquiries', function () {
+    return view('admin.inquiries');
 });
 
 Route::get('/admin/services', function () {
@@ -52,6 +66,10 @@ Route::get('/admin/settings', function () {
 
 Route::get('/admin/chatbot-settings', function () {
     return view('admin.chatbot-settings');
+});
+
+Route::get('/admin/calendar', function () {
+    return view('admin.calendar');
 });
 
 // API Routes (MongoDB Integrated)
@@ -74,8 +92,8 @@ Route::prefix('api')->group(function () {
     // =========================================================================
     Route::post('/bookings', [BookingController::class, 'storeCustomerBooking']);
 
-    // Admin Management Endpoints
-    Route::prefix('admin')->group(function () {
+    // Admin Management Endpoints (login required)
+    Route::prefix('admin')->middleware('firebase.admin')->group(function () {
         // Services Management
         Route::get('/services', [ServiceController::class, 'adminIndex']);
         Route::post('/services', [ServiceController::class, 'store']);
@@ -91,12 +109,25 @@ Route::prefix('api')->group(function () {
         Route::post('/bookings/{id}', [BookingController::class, 'update']);
         Route::put('/bookings/{id}', [BookingController::class, 'update']);
         Route::delete('/bookings/{id}', [BookingController::class, 'destroy']);
+
+        // Calendar Management Endpoints (Available / Unavailable Periods)
+        Route::get('/calendar/month', [CalendarController::class, 'month']);
+        Route::get('/calendar/upcoming', [CalendarController::class, 'upcoming']);
+        Route::get('/calendar/day/{date}', [CalendarController::class, 'day']);
+        Route::post('/calendar/periods', [CalendarController::class, 'storePeriod']);
+        Route::post('/calendar/periods/{id}', [CalendarController::class, 'updatePeriod']);
+        Route::put('/calendar/periods/{id}', [CalendarController::class, 'updatePeriod']);
+        Route::delete('/calendar/periods/{id}', [CalendarController::class, 'destroyPeriod']);
+        Route::post('/calendar/toggle-sync', [CalendarController::class, 'toggleSync']);
+        Route::post('/calendar/quick-block', [CalendarController::class, 'quickBlock']);
     });
 });
 
 Route::post('/api/inquiries', [InquiryController::class, 'store'])->middleware('throttle:5,1');
 
-Route::prefix('api/admin')->group(function () {
+// Inquiries + Settings (login required)
+Route::prefix('api/admin')->middleware('firebase.admin')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index']);
     Route::get('/inquiries/summary', [AdminInquiryController::class, 'summary']); // keep above {id}
     Route::get('/inquiries', [AdminInquiryController::class, 'index']);
     Route::get('/inquiries/{id}', [AdminInquiryController::class, 'show']);
@@ -108,7 +139,4 @@ Route::prefix('api/admin')->group(function () {
     Route::put('/settings', [AdminSettingsController::class, 'update']);
     Route::post('/settings/avatar', [AdminSettingsController::class, 'uploadAvatar']);
     Route::delete('/settings/avatar', [AdminSettingsController::class, 'removeAvatar']);
-    Route::get('/dashboard/portfolio-share', [AdminDashboardChartsController::class, 'portfolioShare']);
-    Route::get('/dashboard/trajectory', [AdminDashboardChartsController::class, 'trajectory']);
 });
-

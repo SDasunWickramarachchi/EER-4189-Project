@@ -45,10 +45,10 @@
 
 
                     <div class="form-options">
-                        <label class="remeber-option">
-                            <input type="checkbox" name="remeber"value="1">
-                            <span>Remeber me</span>
-                        </label>
+                       <label class="remember-option">
+    <input type="checkbox" name="remember" value="1">
+    <span>Remember me</span>
+</label>
                         <a href="{{ url('/admin/forgot-password') }}" class="forgot-link">Forgot Password?</a>
                     </div>
 
@@ -60,7 +60,9 @@
 
     </main>
 
-    <script src="{{ asset('js/admin-login.js') }}" defer></script>
+   <script>window.FIREBASE_CONFIG = @json(config('services.firebase.web'));</script>
+<script type="module" src="{{ asset('js/admin-login.js') }}"></script>
+    
 
 </body>
 </html>

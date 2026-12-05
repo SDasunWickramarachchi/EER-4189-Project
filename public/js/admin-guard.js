@@ -1,64 +1,75 @@
-/* put <script src="{{ asset('js/admin-guard.js') }}"></script> in every admin pages except login and forgot*/
 (function () {
     'use strict';
 
-    var TOKEN_KEY = 'admin_token';
+    var HINT_KEY = 'admin_signed_in';
     var LOGIN_URL = '/admin/login';
-    var LOGOUT_API = '/api/admin/logout';   
 
-    function getToken() {
+    function hasHint() {
         try {
-            return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+            return !!(localStorage.getItem(HINT_KEY) || sessionStorage.getItem(HINT_KEY));
         } catch (e) {
-            return null;
+            return false;
         }
     }
-
-    function clearToken() {
-        try { localStorage.removeItem(TOKEN_KEY); } catch (e){}
-        try { sessionStorage.removeItem(TOKEN_KEY); } catch (e){}
-        }
 
     function goToLogin() {
         var here = window.location.pathname + window.location.search;
         window.location.replace(LOGIN_URL + '?next=' + encodeURIComponent(here));
     }
 
-    if (!getToken()) {
-        document.documentElement.style.display = 'none';   
+    if (!hasHint()) {
+        document.documentElement.style.display = 'none';
         goToLogin();
         return;
     }
 
+    var firebaseReady = import('/js/admin-firebase.js');
+
+    var ready = firebaseReady.then(function (fb) {
+        return fb.currentUser().then(function (user) {
+            if (!user) {
+                fb.clearHint();
+                goToLogin();
+                throw new Error('Not signed in');
+            }
+            return user;
+        });
+    });
+    ready.catch(function () {});
+
     window.addEventListener('pageshow', function (event) {
-        if (event.persisted && !getToken()) {
+        if (event.persisted && !hasHint()) {
             goToLogin();
         }
     });
 
+    function getToken() {
+        return firebaseReady.then(function (fb) { return fb.idToken(); });
+    }
+
     function adminFetch(url, options) {
         options = options || {};
 
-        var token = getToken();
-        if (!token) {
-            goToLogin();
-            return Promise.reject(new Error('Not signed in'));
-        }
-
-        var headers = Object.assign({ 'Accept': 'application/json' }, options.headers || {});
-        headers['Authorization'] = 'Bearer ' + token;
-
-        var body = options.body;
-        var isPlainObject = body && typeof body === 'object' && !(body instanceof FormData);
-        if (isPlainObject) {
-            body = JSON.stringify(body);
-            headers['Content-Type'] = 'application/json';
-        }
-
-        return fetch(url, Object.assign({}, options, { headers: headers, body: body })).then(function (response) {
-            if (response.status === 401) {
-                clearToken();   
+        return ready.then(getToken).then(function (token) {
+            if (!token) {
                 goToLogin();
+                throw new Error('Not signed in');
+            }
+
+            var headers = Object.assign({ 'Accept': 'application/json' }, options.headers || {});
+            headers['Authorization'] = 'Bearer ' + token;
+
+            var body = options.body;
+            var isPlainObject = body && typeof body === 'object' && !(body instanceof FormData);
+            if (isPlainObject) {
+                body = JSON.stringify(body);
+                headers['Content-Type'] = 'application/json';
+            }
+
+            return fetch(url, Object.assign({}, options, { headers: headers, body: body }));
+        }).then(function (response) {
+            if (response.status === 401 || response.status === 403) {
+                logout();
                 throw new Error('Session expired');
             }
             return response;
@@ -80,28 +91,18 @@
     }
 
     function logout() {
-        var token = getToken();
-        clearToken();
-
-        if (token) {
-            try {
-                fetch(LOGOUT_API, {
-                    method: 'POST',
-                    keepalive: true,
-                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + token }
-                }).catch(function () {});
-            } catch (e) {
-            }
-        }
-
-        window.location.replace(LOGIN_URL);
+        return firebaseReady
+            .then(function (fb) { return fb.logout(); })
+            .catch(function () {})
+            .then(function () { window.location.replace(LOGIN_URL); });
     }
 
     window.adminAuth = {
         token: getToken,
         fetch: adminFetch,
         json: adminJson,
-        logout: logout
+        logout: logout,
+        ready: ready
     };
 
     document.addEventListener('click', function (event) {

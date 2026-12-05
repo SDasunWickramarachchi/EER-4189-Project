@@ -48,8 +48,8 @@
             if (settings.studio_name) {
                 nameBox.textContent = settings.studio_name;
             }
-            if (settingsavatar_url && avatarImg) {
-                avatarImg.srcsrc = settings.avatar_url;
+            if (settings.avatar_url && avatarImg) {
+                 avatarImg.src = settings.avatar_url;
                 avatarImg.hidden = false;
                 if (avatarIcon) {
                     avatarIcon.hidden = true;

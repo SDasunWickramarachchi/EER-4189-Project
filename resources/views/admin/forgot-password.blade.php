@@ -76,7 +76,8 @@
         </section>
 
     </main>
-    <script src="{{ asset('js/admin-forgot-password.js') }}" defer></script>
+    <script>window.FIREBASE_CONFIG = @json(config('services.firebase.web'));</script>
+<script type="module" src="{{ asset('js/admin-forgot-password.js') }}"></script>
 </body>
 </html>
 
