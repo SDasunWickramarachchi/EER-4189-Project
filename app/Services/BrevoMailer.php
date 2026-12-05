@@ -9,7 +9,7 @@ use RuntimeException;
 /**
  * Sends transactional emails through the Brevo API.
  * Settings come from .env (BREVO_API_KEY, BREVO_SENDER_EMAIL, BREVO_SENDER_NAME)
- * through config/services.php.
+ * through config/ashan.php.
  *
  * Usage anywhere in the project:
  *     app(\App\Services\BrevoMailer::class)->send($email, $name, $subject, $html);
@@ -23,11 +23,11 @@ class BrevoMailer
      *
      * @throws RuntimeException with a plain-English message if anything goes wrong
      */
-    public function send(string $toEmail, string $toName, string $subject, string $htmlContent): string
+    public function send(string $toEmail, string $toName, string $subject, string $htmlContent, ?string $replyToEmail = null, ?string $replyToName = null): string
     {
-        $apiKey      = (string) config('services.brevo.api_key');
-        $senderEmail = (string) config('services.brevo.sender_email');
-        $senderName  = (string) config('services.brevo.sender_name');
+        $apiKey      = (string) config('ashan.brevo.api_key');
+        $senderEmail = (string) config('ashan.brevo.sender_email');
+        $senderName  = (string) config('ashan.brevo.sender_name');
 
         if ($apiKey === '') {
             throw new RuntimeException('BREVO_API_KEY is missing. Add it to your .env file, then run: php artisan config:clear');
@@ -37,15 +37,22 @@ class BrevoMailer
         }
 
         try {
-            $response = Http::withHeaders([
-                'api-key' => $apiKey,
-                'accept'  => 'application/json',
-            ])->timeout(15)->asJson()->post(self::ENDPOINT, [
+            $payload = [
                 'sender'      => ['name' => $senderName, 'email' => $senderEmail],
                 'to'          => [['email' => $toEmail, 'name' => $toName]],
                 'subject'     => $subject,
                 'htmlContent' => $htmlContent,
-            ]);
+            ];
+
+            // Reply-To: when the admin presses "Reply" on an alert, the reply goes to the customer.
+            if ($replyToEmail !== null && $replyToEmail !== '') {
+                $payload['replyTo'] = ['email' => $replyToEmail, 'name' => (string) $replyToName];
+            }
+
+            $response = Http::withHeaders([
+                'api-key' => $apiKey,
+                'accept'  => 'application/json',
+            ])->timeout(15)->asJson()->post(self::ENDPOINT, $payload);
         } catch (ConnectionException $e) {
             // $e->getMessage() holds the real reason (for example "cURL error 60: SSL certificate problem").
             // It never contains the API key, because the key is sent in a header, not in the URL.

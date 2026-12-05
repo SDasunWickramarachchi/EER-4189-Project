@@ -1,9 +1,11 @@
 <?php
 
 use App\Providers\AppServiceProvider;
+use App\Providers\AshanIntegrationServiceProvider;
 use MongoDB\Laravel\MongoDBServiceProvider;
 
 return [
     AppServiceProvider::class,
-    MongoDB\Laravel\MongoDBServiceProvider::class,
+    MongoDBServiceProvider::class,
+    AshanIntegrationServiceProvider::class,
 ];

@@ -6,7 +6,7 @@ use MongoDB\Laravel\Eloquent\Model;
 
 class PortfolioItem extends Model
 {
-    protected $connection = 'mongodb';
+    protected $connection = 'ashan_mongo';
 
     protected $collection = 'portfolios';
 

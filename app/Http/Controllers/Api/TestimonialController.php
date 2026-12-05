@@ -13,7 +13,7 @@ class TestimonialController extends Controller
     {
         // Public response: never expose the customer's email address
         $testimonials = Testimonial::where('status', 'approved')
-            ->get(['customer_name', 'rating', 'message', 'created_at']);
+            ->get(['customer_name', 'rating', 'message', 'created_at', 'source', 'author_url']);
 
         return response()->json([
             'data' => $testimonials
@@ -54,6 +54,40 @@ class TestimonialController extends Controller
         ], 201);
     }
 
+    // Admin: add a testimonial by hand (for example a review a client sent by message).
+    // The email is optional here, and the review is approved straight away unless the admin chooses otherwise.
+    public function adminStore(Request $request)
+    {
+        $validated = $request->validate([
+            'customer_name' => 'required|string|max:255',
+            'customer_email' => 'nullable|email|max:255',
+            'rating' => 'required|integer|min:1|max:5',
+            'message' => 'required|string|max:2000',
+            'status' => 'sometimes|in:pending,approved,rejected',
+        ]);
+
+        $validated['status'] = $validated['status'] ?? 'approved';
+
+        $testimonial = Testimonial::create($validated);
+
+        return response()->json([
+            'message' => 'Testimonial added.',
+            'data' => $testimonial
+        ], 201);
+    }
+
+    // Admin: POST /api/admin/testimonials/import-google
+    public function importGoogle()
+    {
+        try {
+            $r = \App\Services\GoogleImporter::run();
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "{$r['added']} new review(s) imported as Pending, {$r['skipped']} already there.", 'data' => $r]);
+    }
+
     // 3. Display one approved testimonial
     public function show(string $id)
     {
@@ -72,7 +106,7 @@ class TestimonialController extends Controller
 
         $validated = $request->validate([
             'customer_name' => 'sometimes|required|string|max:255',
-            'customer_email' => 'sometimes|required|email|max:255',
+            'customer_email' => 'sometimes|nullable|email|max:255',
             'rating' => 'sometimes|required|integer|min:1|max:5',
             'message' => 'sometimes|required|string|max:2000',
             'status' => 'sometimes|in:pending,approved,rejected',

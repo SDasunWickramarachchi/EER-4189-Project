@@ -6,7 +6,7 @@ use MongoDB\Laravel\Eloquent\Model;
 
 class Testimonial extends Model
 {
-    protected $connection = 'mongodb';
+    protected $connection = 'ashan_mongo';
 
     protected $collection = 'testimonials';
 
@@ -16,6 +16,11 @@ class Testimonial extends Model
         'rating',
         'message',
         'status',
+        'source',
+        'external_id',
+        'author_url',
+        'author_photo',
+        'published_at',
     ];
 
     protected $casts = [

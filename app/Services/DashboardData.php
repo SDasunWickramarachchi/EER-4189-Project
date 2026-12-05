@@ -10,23 +10,30 @@ use DateTimeZone;
  * Plain helper functions for the admin dashboard (no database, no Laravel).
  * The controller reads the records and these functions decide what to show.
  *
- * Status names come from the project requirements (FR-42):
- *   enquiries : new, replied, archived
- *   bookings  : pending, confirmed, rejected, rescheduled, cancelled, completed
+ * Field names and status names follow the teammates' booking and inquiry code
+ * (bookings: client_name, session_date, start_time, session_type ...;
+ *  inquiries: client_name, inquiry_type, message ...).
+ * Older records saved with the first demo seeder (customer_name, booking_date ...)
+ * are still understood.
  */
 final class DashboardData
 {
     /** "Today" means today in Sri Lanka, whatever timezone the server uses. */
     public const TIMEZONE = 'Asia/Colombo';
 
-    public const BOOKING_STATUSES = ['pending', 'confirmed', 'rejected', 'rescheduled', 'cancelled', 'completed'];
-    public const ENQUIRY_STATUSES = ['new', 'replied', 'archived'];
+    // Booking statuses: the report (FR-42) plus "awaiting_retainer" used by the booking code.
+    public const BOOKING_STATUSES = ['pending', 'awaiting_retainer', 'confirmed', 'rescheduled', 'rejected', 'cancelled', 'completed'];
 
-    /** A booking / enquiry counts as "resolved" once the admin has dealt with it. */
+    // Inquiry statuses used by the inquiry code (FR-42 has new / replied / archived).
+    public const ENQUIRY_STATUSES = ['new', 'in_review', 'replied', 'converted', 'archived'];
+
+    /** The admin has dealt with it. ("awaiting_retainer" and "in_review" are still in progress.) */
     public const BOOKING_RESOLVED = ['confirmed', 'rejected', 'rescheduled', 'cancelled', 'completed'];
-    public const ENQUIRY_RESOLVED = ['replied', 'archived'];
+    public const ENQUIRY_RESOLVED = ['replied', 'converted', 'archived'];
 
-    /** Today's date (Y-m-d) in Sri Lanka. */
+    /** An inquiry in this status needs a follow-up (FR-40 / FR-43). */
+    public const FOLLOW_UP_STATUS = 'in_review';
+
     /** Mongo models give the id as "id" after toArray(), raw documents as "_id". */
     public static function idOf(array $doc): ?string
     {
@@ -37,6 +44,7 @@ final class DashboardData
         return $id === null ? null : (string) $id;
     }
 
+    /** Today's date (Y-m-d) in Sri Lanka. */
     public static function today(?DateTimeInterface $now = null): string
     {
         $now = $now ? DateTimeImmutable::createFromInterface($now) : new DateTimeImmutable('now');
@@ -89,6 +97,30 @@ final class DashboardData
         }
     }
 
+    /** First non-empty value among several possible field names. */
+    private static function pick(array $doc, array $keys): mixed
+    {
+        foreach ($keys as $key) {
+            if (isset($doc[$key]) && $doc[$key] !== '') {
+                return $doc[$key];
+            }
+        }
+
+        return null;
+    }
+
+    public static function bookingDate(array $b): ?string
+    {
+        return self::dateOnly(self::pick($b, ['session_date', 'booking_date']));
+    }
+
+    public static function bookingTime(array $b): ?string
+    {
+        $time = self::pick($b, ['start_time', 'booking_time']);
+
+        return $time === null ? null : (string) $time;
+    }
+
     /**
      * Confirmed bookings that are today or later, earliest first.
      *
@@ -100,10 +132,10 @@ final class DashboardData
         $upcoming = [];
 
         foreach ($confirmedBookings as $booking) {
-            $date = self::dateOnly($booking['booking_date'] ?? null);
+            $date = self::bookingDate($booking);
 
             if ($date !== null && $date >= $today) {
-                $upcoming[] = ['date' => $date, 'time' => (string) ($booking['booking_time'] ?? ''), 'booking' => $booking];
+                $upcoming[] = ['date' => $date, 'time' => (string) self::bookingTime($booking), 'booking' => $booking];
             }
         }
 
@@ -121,14 +153,14 @@ final class DashboardData
     public static function sessionItem(array $b, ?string $date = null): array
     {
         return [
-            'id'             => self::idOf($b),
-            'customer_name'  => $b['customer_name'] ?? null,
-            'service_name'   => $b['service_name'] ?? null,
-            'package_name'   => $b['package_name'] ?? null,
-            'booking_date'   => $date ?? self::dateOnly($b['booking_date'] ?? null),
-            'booking_time'   => $b['booking_time'] ?? null,
-            'location'       => $b['location'] ?? null,
-            'status'         => strtolower((string) ($b['status'] ?? '')),
+            'id'            => self::idOf($b),
+            'customer_name' => self::pick($b, ['client_name', 'customer_name']),
+            'service_name'  => self::pick($b, ['session_type', 'service_name']),
+            'booking_date'  => $date ?? self::bookingDate($b),
+            'booking_time'  => self::bookingTime($b),
+            'end_time'      => $b['end_time'] ?? null,
+            'location'      => $b['location'] ?? null,
+            'status'        => strtolower((string) ($b['status'] ?? '')),
         ];
     }
 
@@ -136,11 +168,12 @@ final class DashboardData
     {
         return [
             'id'              => self::idOf($e),
-            'name'            => $e['name'] ?? null,
-            'email'           => $e['email'] ?? null,
-            'subject'         => $e['subject'] ?? null,
+            'name'            => self::pick($e, ['client_name', 'name']),
+            'email'           => self::pick($e, ['client_email', 'email']),
+            'subject'         => self::pick($e, ['inquiry_type', 'subject']),
             'message_preview' => mb_strimwidth((string) ($e['message'] ?? ''), 0, 140, '...'),
             'status'          => strtolower((string) ($e['status'] ?? '')),
+            'priority'        => strtolower((string) ($e['priority'] ?? 'normal')),
             'received_at'     => $e['created_at'] ?? null,
         ];
     }
@@ -149,18 +182,17 @@ final class DashboardData
     {
         return [
             'id'            => self::idOf($b),
-            'customer_name' => $b['customer_name'] ?? null,
-            'service_name'  => $b['service_name'] ?? null,
-            'package_name'  => $b['package_name'] ?? null,
-            'booking_date'  => self::dateOnly($b['booking_date'] ?? null) ?? ($b['booking_date'] ?? null),
-            'booking_time'  => $b['booking_time'] ?? null,
+            'customer_name' => self::pick($b, ['client_name', 'customer_name']),
+            'service_name'  => self::pick($b, ['session_type', 'service_name']),
+            'booking_date'  => self::bookingDate($b) ?? self::pick($b, ['session_date', 'booking_date']),
+            'booking_time'  => self::bookingTime($b),
             'status'        => strtolower((string) ($b['status'] ?? '')),
             'requested_at'  => $b['created_at'] ?? null,
         ];
     }
 
     /**
-     * Recently handled bookings and enquiries in one list, newest first.
+     * Recently handled bookings and inquiries in one list, newest first.
      *
      * @return array[]
      */
@@ -172,7 +204,7 @@ final class DashboardData
             $items[] = [
                 'type'        => 'booking',
                 'id'          => self::idOf($b),
-                'title'       => trim(($b['customer_name'] ?? 'Customer') . ' - ' . ($b['service_name'] ?? 'Booking')),
+                'title'       => trim((self::pick($b, ['client_name', 'customer_name']) ?? 'Customer') . ' - ' . (self::pick($b, ['session_type', 'service_name']) ?? 'Booking')),
                 'status'      => strtolower((string) ($b['status'] ?? '')),
                 'resolved_at' => $b['updated_at'] ?? $b['created_at'] ?? null,
             ];
@@ -182,7 +214,7 @@ final class DashboardData
             $items[] = [
                 'type'        => 'enquiry',
                 'id'          => self::idOf($e),
-                'title'       => trim(($e['name'] ?? 'Customer') . ' - ' . ($e['subject'] ?? 'Enquiry')),
+                'title'       => trim((self::pick($e, ['client_name', 'name']) ?? 'Customer') . ' - ' . (self::pick($e, ['inquiry_type', 'subject']) ?? 'Inquiry')),
                 'status'      => strtolower((string) ($e['status'] ?? '')),
                 'resolved_at' => $e['updated_at'] ?? $e['created_at'] ?? null,
             ];
