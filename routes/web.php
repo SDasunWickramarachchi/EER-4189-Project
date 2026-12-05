@@ -71,6 +71,10 @@ Route::get('/admin/chatbot-settings', function () {
 Route::get('/admin/calendar', function () {
     return view('admin.calendar');
 });
+
+Route::get('/contact', function () {
+    return view('contact');
+});
 // API Routes (MongoDB Integrated)
 Route::prefix('api')->group(function () {
     // Services Endpoints
@@ -137,8 +141,4 @@ Route::prefix('api/admin')->middleware('firebase.admin')->group(function () {
     Route::put('/settings', [AdminSettingsController::class, 'update']);
     Route::post('/settings/avatar', [AdminSettingsController::class, 'uploadAvatar']);
     Route::delete('/settings/avatar', [AdminSettingsController::class, 'removeAvatar']);
-<<<<<<< HEAD
 });
-=======
-});
->>>>>>> origin/Hemal

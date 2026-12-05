@@ -6,7 +6,7 @@
     <form class="search" role="search" onsubmit="return false;">
         <i class="ti ti-search"aria-hidden="true"></i>
         <input type="search" placeholder="Serch clients, shoots, catalog invoices..." aria-label="Seacrh" readonly title="Serch is not available yet">
-    </from>
+    </form>
 
     <button type="button"clas="icon-btn" aria-label="Notifications" title="Notifications are not available yet">
         <i class="ti ti-bell" aria-hidden="true"></i>
