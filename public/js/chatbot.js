@@ -5,9 +5,15 @@ const CONTACT = {
     email: "ashanrumaiz@gmail.com",
     place: "Negombo, Sri Lanka",
 };
-// Set to true when the server route /api/chatbot/config is exsists done by hemal.
-const USE_SERVER_ANSWERS = false;
+// The server routes (Hemal's chatbot API) exist, so the widget now uses them:
+//   config       -> bot name, greeting and the ACTIVE answers the admin manages
+//   availability -> checks a date the visitor types (YYYY-MM-DD)
+//   log          -> saves each chat turn for the admin conversations and stats
+// If the server cannot be reached the built-in answers below keep working.
+const USE_SERVER_ANSWERS = true;
 const CONFIG_URL = "/api/chatbot/config";
+const AVAILABILITY_URL = "/api/chatbot/availability";
+const LOG_URL = "/api/chatbot/log";
 
 
 
@@ -16,6 +22,9 @@ createChatApp({
         return {
             open: false,
             draft: "",
+            botName: "Ashan Rumaiz Photography",
+            calendarCheck: false,   // switched on by the server settings
+            sessionId: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10),
             messages: [
                 { from: "bot", text: "Hi! I'm the Ashan Rumaiz Photography assistant. How can I help you today?" },
             ],
@@ -98,7 +107,7 @@ createChatApp({
             this.send();
         },
 
-        send() {
+        async send() {
             const text = this.draft.trim();
             if (!text) return;
 
@@ -106,11 +115,58 @@ createChatApp({
             this.draft = "";
             this.scrollDown();
 
-            const reply = this.findReply(text);
-            setTimeout(() => {
-                this.messages.push({ from: "bot", ...reply });
-                this.scrollDown();
-            }, 400);
+            const started = Date.now();
+            let reply;
+            let event = "message";
+
+            const dateMatch = text.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+            if (this.calendarCheck && dateMatch) {
+                reply = await this.checkDate(dateMatch[1]);
+                event = "availability";
+            } else if (this.calendarCheck && /\b(availab\w*|free date|check date)\b/i.test(text)) {
+                reply = { text: "Sure! Type the date you have in mind like this: 2027-01-20 and I will check it." };
+            } else {
+                reply = this.findReply(text);
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 400));
+            this.messages.push({ from: "bot", ...reply });
+            this.scrollDown();
+
+            this.track({ event, user_text: text, bot_text: reply.text, reply_ms: Date.now() - started });
+        },
+
+        async checkDate(date) {
+            try {
+                const response = await fetch(AVAILABILITY_URL + "?date=" + encodeURIComponent(date), {
+                    headers: { "Accept": "application/json" },
+                });
+                const data = await response.json().catch(() => ({}));
+                if (response.status === 422) {
+                    const msg = data.errors && data.errors.date && data.errors.date[0];
+                    return { text: msg || "Please type a date like 2027-01-20 (today or later)." };
+                }
+                if (!response.ok || !data.message) return this.fallback;
+                return data.available
+                    ? { text: data.message, link: { label: "Book this date", href: "/booking" } }
+                    : { text: data.message };
+            } catch (e) {
+                return this.fallback;
+            }
+        },
+
+        // Saves one chat turn. Never blocks or breaks the chat if it fails.
+        track(payload) {
+            if (!USE_SERVER_ANSWERS) return;
+            try {
+                fetch(LOG_URL, {
+                    method: "POST",
+                    headers: { "Accept": "application/json", "Content-Type": "application/json" },
+                    body: JSON.stringify({ session_id: this.sessionId, ...payload }),
+                    keepalive: true,
+                }).catch(() => {});
+            } catch (e) {
+            }
         },
 
         async loadConfig() {
@@ -120,6 +176,13 @@ createChatApp({
 
                 const result = await response.json();
                 const config = result.data || result;
+                if (config.bot_name) this.botName = config.bot_name;
+                this.calendarCheck = !!config.calendar_check;
+                if (config.greeting) {
+                    this.greeting = config.greeting;
+                    // Only replace the opening line if the visitor has not started chatting yet.
+                    if (this.messages.length === 1) this.messages[0].text = config.greeting;
+                }
                 const answers = (config.answers || []).filter(a => a.is_active !== false);
                 if (!answers.length) return;
 

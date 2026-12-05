@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>window.FIREBASE_CONFIG = @json(config('services.firebase.web'));</script>
     <script src="{{ asset('js/admin-guard.js') }}"></script>
 
     <title>Booking Management | Ashan Rumaiz Photography</title>

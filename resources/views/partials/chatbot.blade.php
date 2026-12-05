@@ -4,7 +4,7 @@
     <div class="chat-panel" v-if="open" role="dialog" aria-label="Chat assistant">
         <div class="chat-header">
             <div>
-                <strong>Ashan Rumaiz Photography</strong>
+                <strong>{{ botName }}</strong>
                 <span>Ask us anything</span>
             </div>
             <button class="chat-close" @click="open = false" aria-label="Close chat">&times;</button>

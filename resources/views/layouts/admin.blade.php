@@ -12,6 +12,7 @@
         <link rel="stylesheet" href="/css/admin-layout.css">
         @stack('styles')
 
+        <script>window.FIREBASE_CONFIG = @json(config('services.firebase.web'));</script>
         <script src="/js/admin-guard.js"></script>
     </head>
 <body>

@@ -71,7 +71,6 @@ Route::get('/admin/chatbot-settings', function () {
 Route::get('/admin/calendar', function () {
     return view('admin.calendar');
 });
-
 // API Routes (MongoDB Integrated)
 Route::prefix('api')->group(function () {
     // Services Endpoints
@@ -109,7 +108,6 @@ Route::prefix('api')->group(function () {
         Route::post('/bookings/{id}', [BookingController::class, 'update']);
         Route::put('/bookings/{id}', [BookingController::class, 'update']);
         Route::delete('/bookings/{id}', [BookingController::class, 'destroy']);
-
         // Calendar Management Endpoints (Available / Unavailable Periods)
         Route::get('/calendar/month', [CalendarController::class, 'month']);
         Route::get('/calendar/upcoming', [CalendarController::class, 'upcoming']);
@@ -139,4 +137,8 @@ Route::prefix('api/admin')->middleware('firebase.admin')->group(function () {
     Route::put('/settings', [AdminSettingsController::class, 'update']);
     Route::post('/settings/avatar', [AdminSettingsController::class, 'uploadAvatar']);
     Route::delete('/settings/avatar', [AdminSettingsController::class, 'removeAvatar']);
+<<<<<<< HEAD
 });
+=======
+});
+>>>>>>> origin/Hemal

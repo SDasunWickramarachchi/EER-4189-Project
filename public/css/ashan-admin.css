@@ -1,0 +1,25 @@
+/* Fallback admin layout (used only when the team's layouts.admin is missing). */
+.ashan-body { margin: 0; background: #f5f7fa; color: #1b2a35; font-family: 'Inter', system-ui, sans-serif; }
+.ashan-top { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; padding: .8rem 1.5rem; background: #04202e; color: #fff; }
+.ashan-brand { font: 500 1.05rem 'Source Serif 4', Georgia, serif; }
+.ashan-brand span { margin-left: .4rem; padding: .1rem .5rem; border-radius: 999px; background: #652c3c; font: 600 .65rem 'Inter', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.ashan-top nav { display: flex; gap: .4rem; flex: 1; }
+.ashan-top nav a { padding: .4rem .9rem; border-radius: 8px; color: #cfe3ee; text-decoration: none; font-size: .9rem; }
+.ashan-top nav a:hover { background: rgba(255, 255, 255, .1); }
+.ashan-top nav a.active { background: #0a5b86; color: #fff; }
+.ashan-signout { padding: .4rem .9rem; border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; background: none; color: #fff; font: 500 .85rem 'Inter', sans-serif; cursor: pointer; }
+.ashan-signout:hover { background: rgba(255, 255, 255, .12); }
+.ashan-banner { margin: 0; padding: .45rem 1.5rem; background: #fff4e0; color: #7a4a00; font-size: .78rem; }
+.ashan-main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+@media (max-width: 600px) { .ashan-main { padding: 1rem; } .ashan-top { padding: .7rem 1rem; gap: .8rem; } }
+
+.ashan-key { width: min(26rem, calc(100vw - 1.5rem)); padding: 0; border: 0; border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .3); font-family: 'Inter', system-ui, sans-serif; }
+.ashan-key::backdrop { background: rgba(4, 32, 46, .7); }
+.ashan-key-box { padding: 1.4rem; }
+.ashan-key-box h2 { margin: 0 0 .5rem; font: 500 1.4rem 'Source Serif 4', Georgia, serif; }
+.ashan-key-box p { margin: 0 0 .9rem; color: #6b7a88; font-size: .88rem; line-height: 1.5; }
+.ashan-key-box input { width: 100%; box-sizing: border-box; padding: .6rem .75rem; border: 1px solid #dfe5ec; border-radius: 8px; font: 400 .95rem 'Inter', sans-serif; }
+.ashan-key-box input:focus { outline: 2px solid #0a5b86; outline-offset: 1px; }
+.ashan-key-box button { width: 100%; margin-top: .9rem; padding: .65rem; border: 0; border-radius: 8px; background: #0a5b86; color: #fff; font: 500 .92rem 'Inter', sans-serif; cursor: pointer; }
+.ashan-key-box button:hover { background: #04202e; }
+.ashan-key-box .ashan-key-error { margin: .5rem 0 0; color: #b3261e; }
