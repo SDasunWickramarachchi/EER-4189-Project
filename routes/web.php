@@ -67,6 +67,10 @@ Route::get('/admin/chatbot-settings', function () {
     return view('admin.chatbot-settings');
 });
 
+Route::get('/contact', function () {
+    return view('contact');
+});
+
 // API Routes (MongoDB Integrated)
 Route::prefix('api')->group(function () {
     // Services Endpoints

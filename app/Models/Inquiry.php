@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model as BaseModel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use MongoDB\Laravel\Eloquent\Model;
 
-class Inquiry extends BaseModel
+class Inquiry extends Model
 {
     use HasFactory;
+
+    protected $connection = 'mongodb';
+ 
 
     public const STATUSES = ['new' , 'replied' , 'in_review' , 'converted' , 'archived'];
 
@@ -18,7 +21,7 @@ class Inquiry extends BaseModel
         'archived' => ['archived'],
     ];
 
-    protected $table = 'inquiries';
+    
     protected $collection = 'inquiries';
     protected $fillable = [
         'client_name',
@@ -39,17 +42,7 @@ class Inquiry extends BaseModel
         'history' => 'array',
     ];
 
-    public function __construct(array $attributes = [])
-    {
-        if (extension_loaded('mongodb') && env('DB_CONNECTION') === 'mongodb'){
-            $this->connection = 'mongodb';
-            $this->primaryKey = '_id';
-        } else { 
-            $this->connection = env('DB_CONNECTION', 'sqlite');
-        }
 
-        parent::__construct($attributes);
-    }
 
     protected $appends = ['reference_number', 'history_count'];
 
