@@ -13,6 +13,7 @@ class TestimonialController extends Controller
     {
         // Public response: never expose the customer's email address
         $testimonials = Testimonial::where('status', 'approved')
+            ->orderBy('created_at', 'desc')
             ->get(['customer_name', 'rating', 'message', 'created_at', 'source', 'author_url']);
 
         return response()->json([

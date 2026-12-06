@@ -128,6 +128,8 @@
 </div>
 @endverbatim
 
+@include('partials.chatbot')
+
 <script src="https://unpkg.com/vue@3.4.38/dist/vue.global.prod.js"></script>
 <script src="{{ asset('js/app.js') }}"></script>
 <script src="{{ asset('js/chatbot.js') }}"></script>

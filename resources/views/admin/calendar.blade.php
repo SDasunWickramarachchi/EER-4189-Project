@@ -1,16 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Calender Management – Ashan Rumaiz Photography Admin</title>
+@extends('layouts.admin')
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+@section('title', 'Calendar Management')
+
+@push('styles')
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
-
     <style>
         :root {
             --bg-page: #f8fafc;
@@ -28,27 +21,12 @@
             --color-available: #e2e8f0;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg-page);
-            color: var(--color-text-main);
-            min-height: 100vh;
-            display: flex;
-        }
-
         [v-cloak] { display: none; }
 
         /* Application Layout */
         .app-layout {
-            display: flex;
+            display: block;
             width: 100%;
-            min-height: 100vh;
         }
 
         /* Sidebar Styling */
@@ -970,189 +948,14 @@
             }
         }
     </style>
-</head>
-<body>
+@endpush
 
+@section('content')
 @verbatim
 <div id="calendar-admin-app" class="app-layout" v-cloak>
 
-    <!-- =====================================================================
-         Left Sidebar (Matches Ashan Rumaiz Photography Admin Console)
-         ===================================================================== -->
-    <aside class="app-sidebar">
-        <div>
-            <!-- Brand Logo Header -->
-            <a href="/" class="brand-header">
-                <svg class="brand-logo-svg" viewBox="0 0 100 100" fill="none">
-                    <polygon points="50,15 15,85 85,85" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
-                    <line x1="26" y1="65" x2="74" y2="65" stroke="#ffffff" stroke-width="7"/>
-                </svg>
-                <div>
-                    <div class="brand-title">Ashan Rumaiz</div>
-                    <div class="brand-sub">Photography</div>
-                </div>
-            </a>
-
-            <!-- Navigation Links -->
-            <div class="sidebar-section-label">Admin Console</div>
-            <ul class="sidebar-menu">
-                <li>
-                    <a href="/admin/booking" class="sidebar-link">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <rect x="3" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="14" width="7" height="7"></rect>
-                            <rect x="3" y="14" width="7" height="7"></rect>
-                        </svg>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/admin/booking" class="sidebar-link">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                        </svg>
-                        <span>Booking</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#" class="sidebar-link">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                            <polyline points="21 15 16 10 5 21"></polyline>
-                        </svg>
-                        <span>Portfolio</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#" class="sidebar-link">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                            <polyline points="22,6 12,13 2,6"></polyline>
-                        </svg>
-                        <span>Inquiries</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/admin/services" class="sidebar-link">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                            <polyline points="2 17 12 22 22 17"></polyline>
-                            <polyline points="2 12 12 17 22 12"></polyline>
-                        </svg>
-                        <span>Services</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#" class="sidebar-link">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                        </svg>
-                        <span>Packages</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/admin/calendar" class="sidebar-link active">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                        </svg>
-                        <span>Calendar</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#" class="sidebar-link">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <rect x="3" y="11" width="18" height="10" rx="2"></rect>
-                            <circle cx="12" cy="5" r="2"></circle>
-                            <path d="M12 7v4"></path>
-                            <line x1="8" y1="16" x2="8.01" y2="16"></line>
-                            <line x1="16" y1="16" x2="16.01" y2="16"></line>
-                        </svg>
-                        <span>Chatbot Settings</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#" class="sidebar-link">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                        </svg>
-                        <span>Reviews</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#" class="sidebar-link">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <circle cx="12" cy="12" r="3"></circle>
-                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                        </svg>
-                        <span>Settings</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-
-        <!-- Bottom Log Out Button -->
-        <a href="/" class="btn-logout">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                <polyline points="16 17 21 12 16 7"></polyline>
-                <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
-            <span>Log Out</span>
-        </a>
-    </aside>
-
-    <!-- =====================================================================
-         Main Workspace
-         ===================================================================== -->
-    <main class="main-workspace">
-
-        <!-- Top Search Bar & Admin Profile -->
-        <header class="workspace-topbar">
-            <div class="search-container">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="width: 16px; height: 16px;">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <input
-                    type="text"
-                    placeholder="Search clients, shoots, catalog, invoices..."
-                    v-model="searchQuery"
-                    @input="onSearch"
-                >
-            </div>
-
-            <div class="topbar-actions">
-                <button class="icon-btn-ghost" title="Notifications">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                    </svg>
-                    <span class="notification-indicator"></span>
-                </button>
-
-                <button class="icon-btn-ghost" @click="openAddPeriodModal(selectedDate)" title="Quick Add Slot">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 19px; height: 19px;">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="8" x2="12" y2="16"></line>
-                        <line x1="8" y1="12" x2="16" y2="12"></line>
-                    </svg>
-                </button>
-
-                <div class="admin-profile-pill">
-                    <div class="admin-avatar">AR</div>
-                    <span>Ashan Rumaiz</span>
-                </div>
-            </div>
-        </header>
-
         <!-- Main Body -->
-        <div class="workspace-content">
+        <div class="workspace-content" style="padding: 0;">
 
             <!-- Title & Subtitle -->
             <div class="page-header-group">
@@ -1412,8 +1215,6 @@
             </div>
         </div>
 
-    </main>
-
     <!-- =====================================================================
          Modal: Add Available / Unavailable Period
          ===================================================================== -->
@@ -1550,7 +1351,9 @@
 
 </div>
 @endverbatim
+@endsection
 
+@push('scripts')
 <!-- Vue 3 Library -->
 <script src="https://unpkg.com/vue@3.4.38/dist/vue.global.prod.js"></script>
 
@@ -1632,7 +1435,7 @@
                 this.loadingCalendar = true;
                 const url = `/api/admin/calendar/month?year=${this.currentYear}&month=${this.currentMonth}&type=${this.activeTypeFilter}`;
 
-                fetch(url)
+                (window.adminAuth ? window.adminAuth.fetch(url) : fetch(url))
                     .then(res => res.json())
                     .then(resData => {
                         if (resData.status === 'success' && resData.data && Array.isArray(resData.data.grid)) {
@@ -1650,7 +1453,7 @@
                 this.loadingUpcoming = true;
                 const url = `/api/admin/calendar/upcoming?start_date=${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-01`;
 
-                fetch(url)
+                (window.adminAuth ? window.adminAuth.fetch(url) : fetch(url))
                     .then(res => res.json())
                     .then(resData => {
                         if (resData.status === 'success' && Array.isArray(resData.data)) {
@@ -1745,7 +1548,8 @@
 
                 this.submittingPeriod = true;
 
-                fetch('/api/admin/calendar/periods', {
+                const doFetch = (u, o) => (window.adminAuth ? window.adminAuth.fetch(u, o) : fetch(u, o));
+                doFetch('/api/admin/calendar/periods', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1781,7 +1585,8 @@
                     return;
                 }
 
-                fetch(`/api/admin/calendar/periods/${periodId}`, {
+                const doFetch = (u, o) => (window.adminAuth ? window.adminAuth.fetch(u, o) : fetch(u, o));
+                doFetch(`/api/admin/calendar/periods/${periodId}`, {
                     method: 'DELETE',
                     headers: { 'Accept': 'application/json' }
                 })
@@ -1800,7 +1605,8 @@
             },
 
             toggleAppointmentSync() {
-                fetch('/api/admin/calendar/toggle-sync', {
+                const doFetch = (u, o) => (window.adminAuth ? window.adminAuth.fetch(u, o) : fetch(u, o));
+                doFetch('/api/admin/calendar/toggle-sync', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1833,7 +1639,5 @@
         }
     }).mount('#calendar-admin-app');
 </script>
-
-</body>
-</html>
+@endpush
 

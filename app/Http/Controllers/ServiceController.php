@@ -19,7 +19,13 @@ class ServiceController extends Controller
         try {
             $services = Service::active()
                 ->orderBy('display_order', 'asc')
-                ->get();
+                ->get()
+                ->map(function ($s) {
+                    if (!$s->image_url && $s->image) {
+                        $s->image_url = $s->image;
+                    }
+                    return $s;
+                });
 
             return response()->json([
                 'status' => 'success',
@@ -40,7 +46,14 @@ class ServiceController extends Controller
     public function adminIndex(): JsonResponse
     {
         try {
-            $services = Service::orderBy('display_order', 'asc')->get();
+            $services = Service::orderBy('display_order', 'asc')
+                ->get()
+                ->map(function ($s) {
+                    if (!$s->image_url && $s->image) {
+                        $s->image_url = $s->image;
+                    }
+                    return $s;
+                });
 
             return response()->json([
                 'status' => 'success',
@@ -78,7 +91,7 @@ class ServiceController extends Controller
         }
 
         try {
-            $imageUrl = $request->input('image_url', '/images/hero.jpg');
+            $imageUrl = $request->input('image_url', '/images/service-events.jpg');
 
             // Handle file upload if present
             if ($request->hasFile('image')) {
@@ -90,11 +103,13 @@ class ServiceController extends Controller
 
             $service = Service::create([
                 'name' => $request->name,
+                'slug' => \Illuminate\Support\Str::slug($request->name),
                 'description' => $request->description,
+                'image' => $imageUrl,
                 'image_url' => $imageUrl,
                 'status' => $request->status,
                 'button_text' => $request->input('button_text', 'Inquire For Full Detail Package'),
-                'button_link' => $request->input('button_link', '/booking'),
+                'button_link' => $request->input('button_link', '/packages'),
                 'display_order' => Service::count() + 1,
             ]);
 
@@ -174,20 +189,24 @@ class ServiceController extends Controller
 
             $updateData = [];
 
-            if ($request->has('name')) $updateData['name'] = $request->name;
+            if ($request->has('name')) {
+                $updateData['name'] = $request->name;
+                $updateData['slug'] = \Illuminate\Support\Str::slug($request->name);
+            }
             if ($request->has('description')) $updateData['description'] = $request->description;
             if ($request->has('status')) $updateData['status'] = $request->status;
             if ($request->has('button_text')) $updateData['button_text'] = $request->button_text;
             if ($request->has('button_link')) $updateData['button_link'] = $request->button_link;
 
-            // Handle new image upload
             if ($request->hasFile('image')) {
                 $file = $request->file('image');
                 $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
                 $file->move(public_path('uploads/services'), $filename);
                 $updateData['image_url'] = '/uploads/services/' . $filename;
+                $updateData['image'] = $updateData['image_url'];
             } elseif ($request->has('image_url')) {
                 $updateData['image_url'] = $request->image_url;
+                $updateData['image'] = $request->image_url;
             }
 
             $service->update($updateData);

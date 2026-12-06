@@ -56,6 +56,10 @@ Route::get('/admin/services', function () {
     return view('admin.services');
 });
 
+Route::get('/admin/packages', function () {
+    return view('admin.packages');
+});
+
 Route::get('/admin/booking', function () {
     return view('admin.booking');
 });

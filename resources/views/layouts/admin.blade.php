@@ -10,6 +10,7 @@
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Source+Serif+4:wght@400;500&display=swap">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
         <link rel="stylesheet" href="/css/admin-layout.css">
+        <link rel="stylesheet" href="/css/admin-topbar.css">
         @stack('styles')
 
         <script>window.FIREBASE_CONFIG = @json(config('services.firebase.web'));</script>
@@ -29,7 +30,8 @@
         </div>
     </div>
 
-    <script src= "/js/admin-layout.js"></script>
+    <script src="/js/admin-layout.js"></script>
+    <script src="/js/admin-topbar.js"></script>
     @stack('scripts')
 </body>
 </html>

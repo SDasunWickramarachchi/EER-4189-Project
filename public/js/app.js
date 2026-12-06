@@ -62,8 +62,26 @@ createApp({
             if (e.key === "ArrowLeft") this.step(-1);
             if (e.key === "ArrowRight") this.step(1);
         },
+        async loadReviews() {
+            try {
+                const res = await fetch("/api/testimonials", { headers: { Accept: "application/json" } });
+                if (!res.ok) return;
+                const json = await res.json();
+                const list = Array.isArray(json.data) ? json.data : [];
+                if (!list.length) return;
+                this.reviews = list.slice(0, 3).map(item => ({
+                    name: item.customer_name || "Client",
+                    text: item.message || "",
+                }));
+            } catch (e) {
+                // Keep fallback reviews if offline
+            }
+        },
     },
 
-    mounted() { window.addEventListener("keydown", this.onKey); },
+    mounted() {
+        window.addEventListener("keydown", this.onKey);
+        this.loadReviews();
+    },
     unmounted() { window.removeEventListener("keydown", this.onKey); },
 }).mount("#app");

@@ -1,5 +1,5 @@
 <header class="topbar">
-    <button type="button"class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu" aria-controls="sidebar" aria-expnaded="false">
+    <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
         <i class="ti ti-menu-2" aria-hidden="true"></i>
     </button>
 
@@ -8,7 +8,7 @@
         <input type="search" placeholder="Serch clients, shoots, catalog invoices..." aria-label="Seacrh" readonly title="Serch is not available yet">
     </form>
 
-    <button type="button"clas="icon-btn" aria-label="Notifications" title="Notifications are not available yet">
+    <button type="button" class="icon-btn" aria-label="Notifications" title="Notifications">
         <i class="ti ti-bell" aria-hidden="true"></i>
         <span class="dot" aria-hidden="true"></span>
     </button>

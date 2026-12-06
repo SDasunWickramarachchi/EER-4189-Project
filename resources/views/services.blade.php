@@ -23,7 +23,7 @@
             <div class="service-text">
                 <h2>{{ s.title }}</h2>
                 <p>{{ s.text }}</p>
-                <a :href="s.link" class="btn" :class="s.button">Inquire For Full Detail Package</a>
+                <a :href="s.link" class="btn" :class="s.button">{{ s.buttonText || 'Inquire For Full Detail Package' }}</a>
             </div>
             <img class="service-photo" :src="s.image" :alt="s.alt">
         </section>
