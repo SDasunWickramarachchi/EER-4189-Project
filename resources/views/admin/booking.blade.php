@@ -1567,14 +1567,38 @@
         }
 
         @media (max-width: 900px) {
-            .app-sidebar {
-                display: none;
-            }
             .stats-cards-row {
                 grid-template-columns: 1fr;
             }
             .dossier-cards-grid {
                 grid-template-columns: 1fr;
+            }
+            .page-header-row,
+            .dossier-header-bar,
+            .filters-bar-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            .filter-tabs-list {
+                flex-wrap: wrap;
+            }
+            .table-scroll-container,
+            .ledger-table-wrap,
+            .bookings-table-wrapper {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .parameters-grid-row,
+            .form-grid-2col {
+                grid-template-columns: 1fr;
+            }
+            .modal-dialog-box {
+                width: 95vw;
+                max-height: 92vh;
             }
         }
     </style>

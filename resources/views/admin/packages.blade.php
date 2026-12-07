@@ -10,8 +10,8 @@
     .pkg-head p { color: #64748b; font-size: 0.875rem; }
     .pkg-grid { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; align-items: start; }
     @media (max-width: 1024px) { .pkg-grid { grid-template-columns: 1fr; } }
-    .pkg-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; }
-    .pkg-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .pkg-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; overflow-x: auto; }
+    .pkg-table { width: 100%; min-width: 540px; border-collapse: collapse; font-size: 0.875rem; }
     .pkg-table th { text-align: left; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: #64748b; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2e8f0; }
     .pkg-table td { padding: 0.9rem 0.75rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; color: #0f172a; }
     .pkg-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; }

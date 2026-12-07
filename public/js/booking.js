@@ -104,7 +104,7 @@ createApp({
                 this.dateAvailable = !!data.available;
                 this.availabilityMessage = data.available
                     ? data.message
-                    : "This date is fully booked. Choose another date, or send your request and we will review it manually.";
+                    : (data.message || "This date is already filled or unavailable. Please choose another date.");
             } catch (err) {
                 if (id !== this.checkId) return;
                 this.availabilityMessage = "We could not check availability right now. You can still send your request.";
@@ -133,6 +133,7 @@ createApp({
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = "Please enter a valid email address.";
             if (!f.session_date) e.session_date = "Please choose a date.";
             else if (f.session_date < this.today) e.session_date = "Please choose today or a later date.";
+            else if (!this.dateAvailable) e.session_date = "This date is already filled or unavailable. Please choose another date.";
             if (!f.session_type) e.session_type = "Please select a session type.";
             if (!f.venue) e.venue = "Please enter the venue or location.";
             if (this.slots.some(s => s.available) && !f.slot) e.slot = "Please choose a session slot.";

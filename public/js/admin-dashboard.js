@@ -8,7 +8,7 @@
     var $ = function (id) { return document.getElementById(id); };
     var COLORS = ['#2f4858', '#8a2f45', '#4f6675', '#b8cad6', '#6b8796', '#d9a5b0'];
     var data = null;
-    var schedRange = 'today';
+    var schedRange = 'week';
     var ledgerFilter = 'all';
     var trendUnit = 'monthly';
 
@@ -36,8 +36,10 @@
 
     api.json('/api/admin/settings').then(function (res) {
         var name = res && res.data && res.data.studio_name;
-        if (name) { $('dash-name').textContent = String(name).trim().split(' ')[0]; }
-    }).catch(function () {});
+        $('dash-name').textContent = name ? String(name).trim().split(' ')[0] : 'Ashan';
+    }).catch(function () {
+        $('dash-name').textContent = 'Ashan';
+    });
 
     // ---------- cards ----------
     function card(name) { return document.querySelector('[data-card="' + name + '"]'); }

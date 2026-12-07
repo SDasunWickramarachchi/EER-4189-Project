@@ -51,6 +51,23 @@ createApp({
         this.loadServices();
     },
     methods: {
+        resolveImage(raw, s) {
+            if (!raw) return this.fallbackImage(s);
+            return /^(https?:)?\/\//.test(raw) || raw.startsWith("/") ? raw : "/" + raw;
+        },
+        fallbackImage(s) {
+            const text = ((s.name || s.title || "") + " " + (s.slug || "")).toLowerCase();
+            if (text.includes("newborn") || text.includes("baby")) return "/images/service-newborn.jpg";
+            if (text.includes("maternity")) return "/images/service-maternity.jpg";
+            if (text.includes("portrait")) return "/images/portfolio/maternity-1.jpg";
+            return "/images/service-events.jpg";
+        },
+        onImageError(event, s) {
+            if (!event.target.dataset.fallbackApplied) {
+                event.target.dataset.fallbackApplied = "1";
+                event.target.src = this.fallbackImage(s);
+            }
+        },
         async loadServices() {
             try {
                 const res = await fetch("/api/services", { headers: { Accept: "application/json" } });
@@ -62,7 +79,7 @@ createApp({
                 this.services = list.map((s, i) => ({
                     title: s.name || "Photography Service",
                     text: s.description || "",
-                    image: s.image_url || s.image || "/images/service-events.jpg",
+                    image: this.resolveImage(s.image_url || s.image, s),
                     alt: s.name || "Photography Service",
                     band: i % 2 === 0 ? "blue" : "lilac",
                     button: i % 2 === 0 ? "btn-pink" : "btn-slate",

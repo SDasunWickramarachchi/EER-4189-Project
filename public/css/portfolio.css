@@ -96,3 +96,21 @@
     min-height: 0;                      
     object-fit: cover;
 }
+
+@media (max-width: 900px) {
+    .portfolio-hero {
+        aspect-ratio: auto;
+        min-height: 240px;
+        margin: .8rem;
+        padding: 2rem 1.2rem;
+    }
+    .collection {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+    }
+    .collection-events,
+    .collection-maternity { margin-inline: .8rem; }
+    .collection-text { padding: 1.6rem 1.2rem; }
+    .col img { aspect-ratio: 4 / 3; flex: none; }
+}

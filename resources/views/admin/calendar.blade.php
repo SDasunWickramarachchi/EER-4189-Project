@@ -947,6 +947,28 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        @media (max-width: 768px) {
+            .calendar-toolbar-row,
+            .calendar-controls-left,
+            .calendar-controls-right {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.65rem;
+                width: 100%;
+            }
+            .calendar-card-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .calendar-grid-body,
+            .calendar-weekdays-row {
+                min-width: 640px;
+            }
+            .form-row-2 {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 @endpush
 

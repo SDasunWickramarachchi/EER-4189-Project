@@ -78,29 +78,26 @@ class AdminDashboardController extends Controller
             return $session['at']->timestamp;
         })->first();
 
-        // Get upcoming sessions
-        $weekEnd = $today->copy()->addDays(7)->endOfDay();
-
+        // Get all upcoming confirmed sessions
         $upcoming = $confirmed->map(function ($booking) {
             return [
                 'booking' => $booking,
                 'at' => $this->sessionStart($booking)
             ];
-        })->filter(function ($session) use ($today, $weekEnd) {
+        })->filter(function ($session) use ($today) {
             return $session['at']
-                && $session['at']->gte($today)
-                && $session['at']->lte($weekEnd);
+                && $session['at']->gte($today);
 
         })->sortBy(function ($session) {
             return $session['at']->timestamp;
 
-        })->map(function ($session) {
+        })->take(20)->map(function ($session) {
             $booking = $session['booking'];
 
             return [
                 'id' => $this->id($booking),
                 'title' => $booking->session_type ?: 'Session',
-                'client' => $booking->client_name,
+                'client' => $booking->client_name ?: ($booking->name ?: 'Client'),
                 'date' => $session['at']->toDateString(),
                 'time' => $this->timeRange($booking),
                 'location' => $booking->location,

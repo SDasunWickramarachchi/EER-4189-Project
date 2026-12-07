@@ -62,3 +62,16 @@
 }
 .booking-details h2 { font-size: 1.5rem; margin-bottom: .8rem; }
 .booking-details p  { max-width: 46rem; margin: 0 auto 1.4rem; font-size: .95rem; }
+
+@media (max-width: 820px) {
+    .service-band {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        padding: 2rem var(--page-pad);
+    }
+    .service-band.reverse .service-photo {
+        order: 0;
+        max-width: 440px;
+        aspect-ratio: 4 / 3;
+    }
+}

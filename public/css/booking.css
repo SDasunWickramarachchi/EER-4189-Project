@@ -169,3 +169,11 @@
     font-size: .8rem;
     color: #b3261e;
 }
+
+@media (max-width: 850px) {
+    .booking-hero { min-height: 280px; padding: 2rem var(--page-pad); }
+    .booking-main { grid-template-columns: 1fr; gap: 1.5rem; padding: 1.5rem var(--page-pad); }
+    .guidelines { grid-template-columns: 1fr; }
+    .checklist { padding-left: 0; }
+    .booking-card { padding: 1.35rem; }
+}

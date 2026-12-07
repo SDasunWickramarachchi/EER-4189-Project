@@ -72,17 +72,14 @@
                          :class="{ featured: p.is_featured }">
 
                     <div class="pkg-image">
-                        <img v-if="imageUrl(p) && !brokenImages[keyOf(p)]"
-                             :src="imageUrl(p)" :alt="p.name" loading="lazy"
-                             @error="brokenImages[keyOf(p)] = true">
-                        <span v-else class="pkg-placeholder" aria-hidden="true">&#10022;</span>
+                        <img :src="imageUrl(p)" :alt="p.name" loading="lazy"
+                             @error="onImageError($event, p)">
                         <span v-if="p.is_featured" class="pkg-badge">Most Popular</span>
                     </div>
 
                     <div class="pkg-body">
                         <h2>{{ p.name }}</h2>
                         <p class="pkg-duration" v-if="p.duration">{{ p.duration }}</p>
-                        <p class="pkg-price">{{ formatPrice(p.price) }}</p>
                         <p class="pkg-desc" v-if="p.description">{{ p.description }}</p>
 
                         <ul class="pkg-features" v-if="featuresOf(p).length">

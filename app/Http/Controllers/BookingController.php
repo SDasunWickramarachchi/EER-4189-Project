@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Carbon;
 use App\Models\Booking;
+use App\Models\CalendarPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Validator;
@@ -26,15 +27,20 @@ class BookingController extends Controller
         }
     }
 
-    private function slotsFor($bookings): array
+    private function slotsFor($bookings, $blockedPeriods = null): array
     {
-        return array_map(function ($slot) use ($bookings) {
-            $taken = $bookings->contains(function ($b) use ($slot) {
-                $start = $this->toMinutes($b->start_time, 0);
-                $end   = $this->toMinutes($b->end_time, 1440);
+        $blocked = $blockedPeriods ?? collect();
+
+        return array_map(function ($slot) use ($bookings, $blocked) {
+            $overlaps = function ($item) use ($slot) {
+                $start = $this->toMinutes($item->start_time ?? null, 0);
+                $end   = $this->toMinutes($item->end_time ?? null, 1440);
                 if ($end <= $start) { $start = 0; $end = 1440; }   // bad data = whole day
                 return $start < $slot['end'] && $end > $slot['start'];
-            });
+            };
+
+            $taken = $bookings->contains($overlaps) || $blocked->contains($overlaps);
+
             return [
                 'slot'       => $slot['label'],
                 'available'  => !$taken,
@@ -42,6 +48,23 @@ class BookingController extends Controller
                 'end_time'   => $slot['end_time'],
             ];
         }, self::SLOTS);
+    }
+
+    private function activeBookingsForDate(string $date)
+    {
+        return Booking::where(function ($q) use ($date) {
+                $q->where('session_date', $date)
+                  ->orWhereDate('session_date', $date);
+            })
+            ->whereIn('status', ['confirmed', 'pending', 'awaiting_retainer'])
+            ->get();
+    }
+
+    private function unavailablePeriodsForDate(string $date)
+    {
+        return CalendarPeriod::where('date', $date)
+            ->where('status', 'unavailable')
+            ->get();
     }
     /**
      * =========================================================================
@@ -65,17 +88,16 @@ class BookingController extends Controller
         }
 
         try {
-            $requestedDate = $request->query('date');
+            $requestedDate = Carbon::parse($request->query('date'))->toDateString();
 
-            $existing = Booking::whereDate('session_date', $requestedDate)
-                ->whereIn('status', ['confirmed', 'pending', 'awaiting_retainer'])
-                ->get();
+            $existing = $this->activeBookingsForDate($requestedDate);
+            $blocked  = $this->unavailablePeriodsForDate($requestedDate);
 
-            $slots = $this->slotsFor($existing);
+            $slots = $this->slotsFor($existing, $blocked);
             $free  = collect($slots)->where('available', true)->count();
 
             if ($free === 0) {
-                $message = 'This date is fully booked. Please choose another date, or submit your request for manual review.';
+                $message = 'This date is fully booked or unavailable. Please choose another date.';
             } elseif ($free < count($slots)) {
                 $message = 'This date is partly booked. Please choose one of the free sessions below.';
             } else {
@@ -113,15 +135,24 @@ class BookingController extends Controller
         }
 
         try {
-            // Only firm bookings block the calendar; a pending request may still be rejected
             $bookings = Booking::where('session_date', 'like', "{$month}%")
-                ->whereIn('status', ['confirmed', 'awaiting_retainer'])
-                ->get();
+                ->whereIn('status', ['confirmed', 'pending', 'awaiting_retainer'])
+                ->get()
+                ->groupBy(fn($b) => Carbon::parse($b->session_date)->toDateString());
 
-            $busyDates = $bookings
-                ->groupBy(fn($b) => Carbon::parse($b->session_date)->toDateString())
-                ->filter(fn($day) => collect($this->slotsFor($day))->where('available', true)->isEmpty())
-                ->keys()
+            $blockedByDay = CalendarPeriod::where('date', 'like', "{$month}%")
+                ->where('status', 'unavailable')
+                ->get()
+                ->groupBy('date');
+
+            $allDates = $bookings->keys()->merge($blockedByDay->keys())->unique();
+
+            $busyDates = $allDates
+                ->filter(function ($date) use ($bookings, $blockedByDay) {
+                    $dayBookings = $bookings->get($date, collect());
+                    $dayBlocked  = $blockedByDay->get($date, collect());
+                    return collect($this->slotsFor($dayBookings, $dayBlocked))->where('available', true)->isEmpty();
+                })
                 ->values();
 
             return response()->json([
@@ -169,6 +200,39 @@ class BookingController extends Controller
         }
 
         try {
+            $requestedDate = Carbon::parse($request->session_date)->toDateString();
+            $existing = $this->activeBookingsForDate($requestedDate);
+            $blocked  = $this->unavailablePeriodsForDate($requestedDate);
+            $slots    = $this->slotsFor($existing, $blocked);
+            $free     = collect($slots)->where('available', true)->count();
+
+            if ($free === 0) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => 'This date is already filled or blocked by the studio. Please choose another date.',
+                    'errors'  => ['session_date' => ['This date is already filled or unavailable. Please choose another date.']],
+                ], 422);
+            }
+
+            $reqStart = $this->toMinutes($request->input('start_time', '09:00 AM'), 540);
+            $reqEnd   = $this->toMinutes($request->input('end_time', '06:30 PM'), 1110);
+            if ($reqEnd <= $reqStart) { $reqStart = 0; $reqEnd = 1440; }
+
+            $slotTaken = $existing->merge($blocked)->contains(function ($item) use ($reqStart, $reqEnd) {
+                $s = $this->toMinutes($item->start_time ?? null, 0);
+                $e = $this->toMinutes($item->end_time ?? null, 1440);
+                if ($e <= $s) { $s = 0; $e = 1440; }
+                return $reqStart < $e && $reqEnd > $s;
+            });
+
+            if ($slotTaken) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => 'This time slot is already filled or unavailable. Please choose another slot or date.',
+                    'errors'  => ['slot' => ['This time slot is already filled or unavailable.']],
+                ], 422);
+            }
+
             // Strictly enforce status as 'pending' for customer submissions
             $booking = Booking::create([
                 'client_name' => trim($request->client_name),

@@ -19,7 +19,7 @@
 @verbatim
 <div id="app">
 
-    <<header class="site-header">
+    <header class="site-header">
         <a href="/" class="logo">
             <img src="/images/logo.png" alt="Ashan Rumaiz Photography">
         </a>

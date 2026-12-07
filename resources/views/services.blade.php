@@ -25,7 +25,7 @@
                 <p>{{ s.text }}</p>
                 <a :href="s.link" class="btn" :class="s.button">{{ s.buttonText || 'Inquire For Full Detail Package' }}</a>
             </div>
-            <img class="service-photo" :src="s.image" :alt="s.alt">
+            <img class="service-photo" :src="s.image" :alt="s.alt" @error="onImageError($event, s)">
         </section>
 
         <section class="booking-details">

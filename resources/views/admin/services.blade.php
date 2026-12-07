@@ -202,7 +202,7 @@
 
         .form-group input[type="text"]:focus,
         .form-group textarea:focus {
-            border-color: var(--sidebar-bg);
+            border-color: #0b3954;
         }
 
         .image-preview-wrapper {
@@ -248,7 +248,7 @@
 
         .radio-card.selected {
             background: #f0f4f8;
-            border-color: var(--sidebar-bg);
+            border-color: #0b3954;
         }
 
         .radio-card input {
@@ -295,6 +295,23 @@
             font-weight: 500;
             cursor: pointer;
         }
+
+        @media (max-width: 960px) {
+            .workspace {
+                flex-direction: column;
+                gap: 1.25rem;
+            }
+            .table-area {
+                width: 100%;
+                overflow-x: auto;
+            }
+            .services-table {
+                min-width: 580px;
+            }
+            .workspace > div[style*="width: 340px"] {
+                width: 100% !important;
+            }
+        }
     </style>
 @endpush
 
@@ -308,21 +325,7 @@
                         <h1>Manage Services</h1>
                         <p>Configure your studio's offerings services and public visibility.</p>
                     </div>
-                    </header>
-
-                    <!-- Workspace Content -->
-                    <div class="workspace">
-                        <!-- Services Table Column -->
-                        <div class="table-area">
-                            <div class="header-action-row">
-                                <div>
-                                    <h1>Manage Services</h1>
-                                    <p>Configure your studio's offerings services and public visibility.</p>
-                                </div>
-                                <button class="btn-add-service" @click="startCreate">
-                                    ➕ Add Service
-                                </button>
-                            </div>
+                </div>
 
                             <table class="services-table">
                                 <thead>
@@ -367,8 +370,13 @@
                             </table>
                         </div>
 
-                        <!-- Right Drawer Edit/Add Form -->
-                        <div class="drawer-panel" v-if="editingService">
+                        <!-- Right Column: Add Service + Edit/Add Form -->
+                        <div style="width: 340px; flex-shrink: 0;">
+                            <button class="btn-add-service" style="margin-bottom: 1rem;" @click="startCreate">
+                                + Add Service
+                            </button>
+
+                            <div class="drawer-panel" style="width: 100%;" v-if="editingService">
                             <div class="drawer-header">
                                 <h3>{{ formMode === 'create' ? 'Add Service' : 'Edit Service' }}</h3>
                                 <button class="btn-icon" @click="cancelEdit">🔄</button>
@@ -424,9 +432,8 @@
                                 <button class="btn-cancel" @click="cancelEdit">Cancel</button>
                             </div>
                         </div>
-                    </div>
-                    </main>
-                </div>
+                        </div>
+        </div>
     @endverbatim
 @endsection
 

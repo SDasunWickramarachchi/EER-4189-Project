@@ -21,9 +21,11 @@ class ServiceController extends Controller
                 ->orderBy('display_order', 'asc')
                 ->get()
                 ->map(function ($s) {
-                    if (!$s->image_url && $s->image) {
-                        $s->image_url = $s->image;
+                    $img = $s->image_url ?: $s->image;
+                    if ($img && !preg_match('#^(https?:)?//#i', $img) && !str_starts_with($img, '/')) {
+                        $img = '/' . $img;
                     }
+                    $s->image_url = $img;
                     return $s;
                 });
 
@@ -49,9 +51,11 @@ class ServiceController extends Controller
             $services = Service::orderBy('display_order', 'asc')
                 ->get()
                 ->map(function ($s) {
-                    if (!$s->image_url && $s->image) {
-                        $s->image_url = $s->image;
+                    $img = $s->image_url ?: $s->image;
+                    if ($img && !preg_match('#^(https?:)?//#i', $img) && !str_starts_with($img, '/')) {
+                        $img = '/' . $img;
                     }
+                    $s->image_url = $img;
                     return $s;
                 });
 

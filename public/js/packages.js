@@ -66,12 +66,28 @@ createApp({
             return Array.isArray(p.features) ? p.features : [];
         },
 
+        fallbackImage(p) {
+            const text = ((p.name || "") + " " + (p.slug || "") + " " + (p.description || "")).toLowerCase();
+            if (text.includes("newborn") || text.includes("baby")) return "/images/service-newborn.jpg";
+            if (text.includes("maternity")) return "/images/service-maternity.jpg";
+            if (text.includes("event") || text.includes("birthday")) return "/images/service-events.jpg";
+            return "/images/portfolio/events-1.jpg";
+        },
+
         // Database stores "images/packages/x.jpg"; the browser needs a leading "/"
         imageUrl(p) {
-            if (!p.image) return null;
+            if (!p.image) return this.fallbackImage(p);
             return /^(https?:)?\/\//.test(p.image) || p.image.startsWith("/")
                 ? p.image
                 : "/" + p.image;
+        },
+
+        onImageError(event, p) {
+            const fallback = this.fallbackImage(p);
+            if (!event.target.dataset.fallbackApplied) {
+                event.target.dataset.fallbackApplied = "1";
+                event.target.src = fallback;
+            }
         },
 
         // The booking page can read ?package=<id> to pre-select the package

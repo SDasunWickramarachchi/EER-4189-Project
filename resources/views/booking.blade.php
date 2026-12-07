@@ -99,8 +99,8 @@
 
                     <p class="form-error" v-if="serverError" role="alert">{{ serverError }}</p>
 
-                    <button type="submit" class="btn btn-request" :disabled="sending">
-                        {{ sending ? "Sending..." : "Request Booking" }}
+                    <button type="submit" class="btn btn-request" :disabled="sending || !dateAvailable">
+                        {{ sending ? "Sending..." : (!dateAvailable ? "Date Unavailable" : "Request Booking") }}
                     </button>
                 </form>
             </div>

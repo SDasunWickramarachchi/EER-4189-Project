@@ -57,10 +57,15 @@ class Booking extends BaseModel
     protected $appends = ['reference_number'];
 
     /**
-     * Get unique booking reference code.
+     * Use client phone number as the booking reference.
      */
     public function getReferenceNumberAttribute(): string
     {
+        $phone = trim((string) ($this->client_phone ?? ''));
+        if ($phone !== '') {
+            return $phone;
+        }
+
         $idStr = (string) ($this->_id ?? $this->id ?? '0');
         $code = is_numeric($idStr) && intval($idStr) > 0 ? sprintf('%04d', $idStr) : strtoupper(substr(md5($idStr . $this->client_email), 0, 5));
         $year = date('Y', strtotime($this->session_date ?? 'now'));
