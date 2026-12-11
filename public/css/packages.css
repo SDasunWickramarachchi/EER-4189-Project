@@ -1,0 +1,184 @@
+/* Packages page. Uses the colour variables from style.css */
+
+:root {
+    --band-lilac: #ddd0e1;
+    --band-booking: #CDBCCC;
+    --btn-slate: #77779a;
+}
+
+/* ---------- Page title ---------- */
+.pkg-title {
+    padding: 3rem var(--page-pad) 2rem;
+    text-align: center;
+}
+.pkg-title h1 {
+    font-size: clamp(2.2rem, 5.5vw, 4rem);
+    font-weight: 400;
+    letter-spacing: .18em;
+    margin-bottom: 1.2rem;
+}
+.pkg-title p {
+    max-width: 38rem;
+    margin: 0 auto;
+    color: var(--plum-soft);
+    font-size: 1rem;
+}
+
+/* ---------- Grid of cards ---------- */
+.pkg-section { padding: 1rem var(--page-pad) 3.5rem; }
+
+.pkg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 1.6rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    align-items: stretch;
+}
+
+.pkg-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 10px rgba(74, 58, 79, .08);
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+}
+.pkg-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 18px rgba(74, 58, 79, .18);
+}
+.pkg-card.featured {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.pkg-image {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(135deg, var(--mauve), var(--mauve-deep));
+    display: grid;
+    place-items: center;
+}
+.pkg-image img { width: 100%; height: 100%; object-fit: cover; }
+.pkg-placeholder { font-size: 2.6rem; color: var(--white); opacity: .85; }
+
+.pkg-badge {
+    position: absolute;
+    top: .8rem;
+    left: .8rem;
+    padding: .25rem .8rem;
+    background: var(--accent);
+    color: var(--white);
+    border-radius: 999px;
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.pkg-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.4rem 1.4rem 1.6rem;
+}
+.pkg-body h2 {
+    font-size: 1.35rem;
+    text-align: left;
+    margin-bottom: .3rem;
+}
+.pkg-duration {
+    margin: 0 0 .6rem;
+    font-size: .8rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--plum-soft);
+}
+.pkg-price {
+    margin: 0 0 .8rem;
+    font: 700 1.6rem var(--font-display);
+    color: var(--accent);
+}
+.pkg-desc { margin: 0 0 1rem; font-size: .85rem; color: var(--plum-soft); }
+
+.pkg-features {
+    list-style: none;
+    margin: 0 0 1.4rem;
+    padding: 0;
+    font-size: .85rem;
+}
+.pkg-features li {
+    position: relative;
+    padding: .3rem 0 .3rem 1.5rem;
+    border-bottom: 1px solid var(--bg);
+}
+.pkg-features li::before {
+    content: "\2713";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.pkg-btn {
+    margin-top: auto;     /* keeps the button at the bottom of every card */
+    text-align: center;
+}
+
+/* ---------- Loading skeleton ---------- */
+.skeleton:hover { transform: none; box-shadow: 0 2px 10px rgba(74, 58, 79, .08); }
+.skeleton .pkg-image { background: var(--band-lilac); }
+.sk-line {
+    height: .8rem;
+    margin-bottom: .8rem;
+    border-radius: 4px;
+    background: var(--bg);
+    animation: pkg-pulse 1.2s ease-in-out infinite;
+}
+.sk-title { height: 1.3rem; width: 60%; }
+.sk-line.short { width: 40%; }
+
+@keyframes pkg-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .45; }
+}
+
+/* ---------- Error / empty message ---------- */
+.pkg-message {
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 10px rgba(74, 58, 79, .08);
+}
+.pkg-message h2 { font-size: 1.4rem; margin-bottom: .8rem; }
+.pkg-message p  { margin: 0 0 1.4rem; color: var(--plum-soft); font-size: .95rem; }
+
+/* ---------- Booking note ---------- */
+.booking-note {
+    padding: 2.5rem var(--page-pad);
+    background: var(--band-booking);
+    text-align: center;
+}
+.booking-note h2 { font-size: 1.5rem; margin-bottom: .8rem; }
+.booking-note p  { max-width: 46rem; margin: 0 auto 1.4rem; font-size: .95rem; }
+.booking-note .btn-slate { background: var(--btn-slate); }
+.booking-note .btn-slate:hover { background: var(--plum); }
+
+@media (prefers-reduced-motion: reduce) {
+    .sk-line { animation: none; }
+}
+
+/* ---------- Phone fix for the shared header and footer ----------
+   style.css does not wrap the nav or footer on small screens, so the page
+   becomes wider than the phone. Kept here so only this page changes.
+   Later the team can move this block into style.css to fix every page. */
+@media (max-width: 760px) {
+    .site-header { flex-direction: column; gap: .6rem; }
+    .main-nav { flex-wrap: wrap; justify-content: center; gap: .5rem 1.1rem; }
+    .site-footer { grid-template-columns: 1fr; gap: 1.4rem; }
+}

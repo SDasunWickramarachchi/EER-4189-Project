@@ -1,0 +1,128 @@
+/* Testimonials page + star ratings. Uses the colour variables from style.css.
+   The .stars rules are also used by the Home page "What Our Clients Say" section. */
+
+:root {
+    --band-lilac: #ddd0e1;
+    --band-booking: #CDBCCC;
+    --error: #a3324a;
+}
+
+/* ---------- Stars (shared) ---------- */
+.stars { display: inline-block; letter-spacing: .12em; line-height: 1; color: var(--mauve); }
+.stars .on { color: var(--accent); }
+.review .stars { display: block; margin-bottom: .6rem; font-size: 1.05rem; }
+
+/* Home page: link under the review cards */
+.reviews-more { text-align: center; margin: 2rem 0 0; }
+
+/* ---------- Page title ---------- */
+.testi-title { padding: 3rem var(--page-pad) 1.5rem; text-align: center; }
+.testi-title h1 {
+    font-size: clamp(2.2rem, 5.5vw, 4rem);
+    font-weight: 400;
+    letter-spacing: .18em;
+    margin-bottom: 1.2rem;
+}
+.testi-title p { max-width: 38rem; margin: 0 auto; color: var(--plum-soft); }
+.testi-summary { margin-top: 1.4rem !important; font-size: .95rem; }
+.testi-summary .stars { margin-right: .5rem; font-size: 1.2rem; vertical-align: -1px; }
+
+/* ---------- List ---------- */
+.testi-section { padding: 1rem var(--page-pad) 3rem; }
+.testimonials-page .review-grid { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+.testimonials-page .review { display: flex; flex-direction: column; }
+.testimonials-page .review blockquote { order: 2; flex: 1; margin-bottom: 1rem; font-size: .9rem; }
+.testimonials-page .review figcaption { order: 3; margin: 0; }
+.testimonials-page .review figcaption small {
+    display: block;
+    font: 300 .75rem var(--font-body);
+    color: var(--plum-soft);
+}
+
+/* Loading skeleton */
+.skeleton .sk-line {
+    height: .8rem; margin-bottom: .8rem; border-radius: 4px;
+    background: var(--bg);
+    animation: testi-pulse 1.2s ease-in-out infinite;
+}
+.skeleton .sk-title { height: 1.2rem; width: 50%; }
+.skeleton .sk-line.short { width: 40%; }
+@keyframes testi-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* Error / empty message */
+.testi-message {
+    max-width: 34rem; margin: 0 auto; padding: 2.5rem 1.5rem; text-align: center;
+    background: var(--white); border-radius: var(--radius);
+    box-shadow: 0 2px 10px rgba(74, 58, 79, .08);
+}
+.testi-message h2 { font-size: 1.4rem; margin-bottom: .8rem; }
+.testi-message p { margin: 0 0 1.4rem; color: var(--plum-soft); font-size: .95rem; }
+
+/* ---------- Submission form ---------- */
+.share-section { padding: 3rem var(--page-pad); background: var(--band-booking); }
+.share-card {
+    max-width: 38rem; margin: 0 auto; padding: 2rem 1.6rem;
+    background: var(--white); border-radius: var(--radius);
+    box-shadow: 0 2px 10px rgba(74, 58, 79, .08);
+}
+.share-card h2 { font-size: 1.6rem; margin-bottom: .6rem; }
+.share-sub { margin: 0 0 1.6rem; text-align: center; color: var(--plum-soft); font-size: .9rem; }
+
+.field { margin: 0 0 1.2rem; padding: 0; border: 0; min-width: 0; }
+.field label, .field legend { display: block; margin-bottom: .35rem; padding: 0; font-weight: 500; font-size: .85rem; }
+.field input[type="text"],
+.field input[type="email"],
+.field textarea {
+    width: 100%;
+    padding: .7rem .9rem;
+    border: 1.5px solid var(--mauve);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--plum);
+    font: 300 1rem var(--font-body);
+}
+.field textarea { resize: vertical; min-height: 7rem; }
+.field input:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.field [aria-invalid="true"] { border-color: var(--error); }
+.field-help { margin: .3rem 0 0; font-size: .75rem; color: var(--plum-soft); }
+.field-error { margin: .35rem 0 0; font-size: .8rem; font-weight: 500; color: var(--error); }
+
+.form-alert {
+    margin: 0 0 1.2rem; padding: .8rem 1rem;
+    border-left: 4px solid var(--error); border-radius: 4px;
+    background: #f8e9ed; color: var(--error); font-size: .9rem;
+}
+
+/* Star picker: real radio buttons (keyboard friendly), shown as stars */
+.star-row { display: flex; gap: .2rem; }
+.star-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.star-row label {
+    margin: 0; padding: 0 .1rem; cursor: pointer;
+    font-size: 2.2rem; line-height: 1; color: var(--mauve);
+    transition: transform .15s;
+}
+.star-row label.on { color: var(--accent); }
+.star-row label:hover { transform: scale(1.15); }
+.star-row input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.share-btn { display: block; width: 100%; padding: .85rem 1.8rem; }
+.share-btn:disabled { opacity: .6; cursor: wait; }
+
+.share-success { text-align: center; padding: 1rem 0; }
+.share-success p { margin: 0 0 1.4rem; color: var(--plum-soft); }
+
+.sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton .sk-line { animation: none; }
+}
+
+/* ---------- Phone fix for the shared header and footer (this page only) ---------- */
+@media (max-width: 760px) {
+    .testimonials-page .site-header { flex-direction: column; gap: .6rem; }
+    .testimonials-page .main-nav { flex-wrap: wrap; justify-content: center; gap: .5rem 1.1rem; }
+    .testimonials-page .site-footer { grid-template-columns: 1fr; gap: 1.4rem; }
+}
